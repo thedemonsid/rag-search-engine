@@ -4,6 +4,7 @@ import argparse
 import json
 import os
 import string
+from nltk.stem import PorterStemmer
 
 TRANS_TABLE = str.maketrans("", "", string.punctuation)
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -17,7 +18,7 @@ with open(stop_word_file_path, "r") as swf:
     content = swf.read()
     STOP_WORDS = set(content.splitlines())
 
-print(STOP_WORDS)
+stemmer = PorterStemmer()
 
 
 def text_processor(input_string: str) -> list[str]:
@@ -25,7 +26,7 @@ def text_processor(input_string: str) -> list[str]:
     filtered_tokens = []
     for t in raw_tokens:
         if t not in STOP_WORDS:
-            filtered_tokens.append(t)
+            filtered_tokens.append(stemmer.stem(t))
     return filtered_tokens
 
 
@@ -49,7 +50,7 @@ def main() -> None:
                 match_found = False
                 for q_token in processed_query:
                     for token in processed_title:
-                        if q_token in token:
+                        if q_token == token:
                             match_found = True
                             break
                     if match_found:
