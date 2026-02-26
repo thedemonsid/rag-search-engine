@@ -8,8 +8,8 @@ import string
 TRANS_TABLE = str.maketrans("", "", string.punctuation)
 
 
-def text_processor(input_string: str) -> str:
-    return input_string.strip().lower().translate(TRANS_TABLE)
+def text_processor(input_string: str) -> list[str]:
+    return input_string.strip().lower().translate(TRANS_TABLE).split()
 
 
 def main() -> None:
@@ -31,9 +31,20 @@ def main() -> None:
                 data = json.load(file)
             processed_query = text_processor(query)
             for index, d in enumerate(data["movies"], 1):
-                if processed_query in text_processor(d["title"]):
-                    print(str(index) + ".", "Movie ", d["title"])
-                    print("processed string", text_processor(d["title"]))
+                processed_title = text_processor(d["title"])
+                match_found = False
+                for q_token in processed_query:
+                    for token in processed_title:
+                        if q_token in token:
+                            match_found = True
+                            break
+                    if match_found:
+                        break
+                if match_found:
+                    print(f"{index}. {d['title']}")
+                    print(f"\t Processed Title : {processed_title}")
+                    print(f"\t Processed Query : {processed_query}")
+
             pass
         case _:
             parser.print_help()
