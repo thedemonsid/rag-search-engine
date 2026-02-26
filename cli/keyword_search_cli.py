@@ -3,6 +3,13 @@
 import argparse
 import json
 import os
+import string
+
+TRANS_TABLE = str.maketrans("", "", string.punctuation)
+
+
+def text_processor(input_string: str) -> str:
+    return input_string.strip().lower().translate(TRANS_TABLE)
 
 
 def main() -> None:
@@ -14,7 +21,7 @@ def main() -> None:
 
     args = parser.parse_args()
     BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-    file_path = os.path.join(BASE_DIR, "../data/movies.json")
+    file_path = os.path.abspath(os.path.join(BASE_DIR, "..", "data", "movies.json"))
 
     match args.command:
         case "search":
@@ -22,11 +29,11 @@ def main() -> None:
             print("Searching for: ", args.query)
             with open(file_path, "r") as file:
                 data = json.load(file)
-            index = 1
-            for d in data["movies"]:
-                if d["title"].find(query) != -1:
+            processed_query = text_processor(query)
+            for index, d in enumerate(data["movies"], 1):
+                if processed_query in text_processor(d["title"]):
                     print(str(index) + ".", "Movie ", d["title"])
-                    index = index + 1
+                    print("processed string", text_processor(d["title"]))
             pass
         case _:
             parser.print_help()
