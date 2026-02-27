@@ -2,32 +2,8 @@
 
 import argparse
 import json
-import os
-import string
-from nltk.stem import PorterStemmer
-
-TRANS_TABLE = str.maketrans("", "", string.punctuation)
-BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-
-file_path = os.path.abspath(os.path.join(BASE_DIR, "..", "data", "movies.json"))
-stop_word_file_path = os.path.abspath(
-    os.path.join(BASE_DIR, "..", "data", "stopwords.txt")
-)
-
-with open(stop_word_file_path, "r") as swf:
-    content = swf.read()
-    STOP_WORDS = set(content.splitlines())
-
-stemmer = PorterStemmer()
-
-
-def text_processor(input_string: str) -> list[str]:
-    raw_tokens = input_string.strip().lower().translate(TRANS_TABLE).split()
-    filtered_tokens = []
-    for t in raw_tokens:
-        if t not in STOP_WORDS:
-            filtered_tokens.append(stemmer.stem(t))
-    return filtered_tokens
+import constants
+import TextProcessor
 
 
 def main() -> None:
@@ -42,11 +18,11 @@ def main() -> None:
         case "search":
             query = args.query
             print("Searching for: ", args.query)
-            with open(file_path, "r") as file:
+            with open(constants.file_path, "r") as file:
                 data = json.load(file)
-            processed_query = text_processor(query)
+            processed_query = TextProcessor.text_processor(query)
             for index, d in enumerate(data["movies"], 1):
-                processed_title = text_processor(d["title"])
+                processed_title = TextProcessor.text_processor(d["title"])
                 match_found = False
                 for q_token in processed_query:
                     for token in processed_title:
