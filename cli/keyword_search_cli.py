@@ -20,9 +20,11 @@ def main() -> None:
             print("Searching for: ", args.query)
             with open(constants.file_path, "r") as file:
                 data = json.load(file)
-            processed_query = TextProcessor.text_processor(query)
+            processed_query = TextProcessor.process_input_and_return_tokens(query)
             for index, d in enumerate(data["movies"], 1):
-                processed_title = TextProcessor.text_processor(d["title"])
+                processed_title = TextProcessor.process_input_and_return_tokens(
+                    d["title"]
+                )
                 match_found = False
                 for q_token in processed_query:
                     for token in processed_title:

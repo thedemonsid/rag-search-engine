@@ -9,7 +9,7 @@ with open(constants.stop_word_file_path, "r") as swf:
 stemmer = PorterStemmer()
 
 
-def text_processor(input_string: str) -> list[str]:
+def process_input_and_return_tokens(input_string: str) -> list[str]:
     raw_tokens = input_string.strip().lower().translate(constants.TRANS_TABLE).split()
     filtered_tokens = []
     for t in raw_tokens:
