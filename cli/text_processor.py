@@ -1,5 +1,5 @@
 from nltk.stem import PorterStemmer
-import constants
+from . import constants
 
 
 with open(constants.stop_word_file_path, "r") as swf:

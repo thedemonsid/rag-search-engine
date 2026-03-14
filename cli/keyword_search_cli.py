@@ -2,12 +2,12 @@
 
 import argparse
 import json
-import constants
-from cli.schemas.movies import MoviesData
-import text_processor
+from . import constants
+from .schemas.movies import MoviesData
+from .text_processor import process_input_and_return_tokens
 
 
-def main() -> None:
+def search_cli() -> None:
     parser = argparse.ArgumentParser(description="Keyword Search CLI")
     subparsers = parser.add_subparsers(dest="command", help="Available commands")
 
@@ -21,11 +21,9 @@ def main() -> None:
             print("Searching for: ", args.query)
             with open(constants.data_file_path, "r") as file:
                 data: MoviesData = json.load(file)
-            processed_query = text_processor.process_input_and_return_tokens(query)
+            processed_query = process_input_and_return_tokens(query)
             for index, d in enumerate(data["movies"], 1):
-                processed_title = text_processor.process_input_and_return_tokens(
-                    d["title"]
-                )
+                processed_title = process_input_and_return_tokens(d["title"])
                 match_found = False
                 for q_token in processed_query:
                     for token in processed_title:
@@ -42,7 +40,3 @@ def main() -> None:
             pass
         case _:
             parser.print_help()
-
-
-if __name__ == "__main__":
-    main()
