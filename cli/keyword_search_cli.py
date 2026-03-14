@@ -14,14 +14,20 @@ def search_cli() -> None:
 
     subparsers.add_parser("build", help="Create the inverted index")
 
+    tf_parser = subparsers.add_parser(
+        "tf", help="Find the term frequency in a document"
+    )
+    tf_parser.add_argument("document_id", type=int, help="document id ")
+    tf_parser.add_argument("term", type=str, help="term to search in the document_id")
+
     args = parser.parse_args()
     inverted_index = InvertedIndex()
+    inverted_index.load()
     match args.command:
         case "search":
             query = args.query
             query_tokens = process_input_and_return_tokens(query)
             print("Searching for: ", args.query)
-            inverted_index.load()
             matched_movies = []
             for token in query_tokens:
                 matched_movies.extend(inverted_index.get_documents(token))
@@ -31,6 +37,13 @@ def search_cli() -> None:
             pass
         case "build":
             inverted_index.build()
+            pass
+        case "tf":
+            document_id = args.document_id
+            term = args.term
+            print(
+                f"Term frequency for the term {term} in document_id {document_id} is {inverted_index.get_tf(document_id, term)}"
+            )
             pass
         case _:
             parser.print_help()

@@ -1,3 +1,5 @@
+from collections import Counter
+from copy import Error
 from cli import text_processor
 import json
 from cli import constants
@@ -10,11 +12,12 @@ from cli.schemas.movies import Movie, MoviesData
 class InvertedIndex(metaclass=SingletonMeta):
     index: dict[str, set[int]] = {}
     docmap: dict[int, Movie] = {}
+    term_frequencies: dict[int, Counter[str]] = {}
 
     def __init__(self) -> None:
         pass
 
-    def __add_document(self, doc_id, text):
+    def __add_document(self, doc_id: int, text: str):
         if text not in self.index:
             self.index[text] = set()
 
@@ -28,6 +31,8 @@ class InvertedIndex(metaclass=SingletonMeta):
             tokens = text_processor.process_input_and_return_tokens(
                 f"{self.docmap[i]['title']} {self.docmap[i]['description']}"
             )
+            tf_for_doc = Counter(tokens)
+            self.term_frequencies[i] = tf_for_doc
             for token in tokens:
                 self.__add_document(i, token)
         self.save()
@@ -37,10 +42,22 @@ class InvertedIndex(metaclass=SingletonMeta):
         documents.sort()
         return documents
 
+    def get_tf(self, doc_id, term):
+        tokens = text_processor.process_input_and_return_tokens(term)
+        if tokens.__len__() > 1:
+            raise Error("Backchodi na kar be")
+
+        if not tokens:
+            return 0
+        print(self.term_frequencies[doc_id].most_common(2))
+        print("Movie Name: ", self.docmap[doc_id]["title"])
+        return self.term_frequencies[doc_id][tokens[0]]
+
     def save(self):
         Path("data/cache").mkdir(parents=True, exist_ok=True)
         pickle.dump(self.index, open("data/cache/index.pkl", "wb"))
         pickle.dump(self.docmap, open("data/cache/docmap.pkl", "wb"))
+        pickle.dump(self.term_frequencies, open("data/cache/tf.pkl", "wb"))
 
     def load(self):
         if not self.index:
@@ -49,3 +66,7 @@ class InvertedIndex(metaclass=SingletonMeta):
         if not self.docmap:
             print("Loaded the docmap")
             self.docmap = pickle.load(open("data/cache/docmap.pkl", "rb"))
+
+        if not self.term_frequencies:
+            print("Loaded the term_frequencies")
+            self.term_frequencies = pickle.load(open("data/cache/tf.pkl", "rb"))
