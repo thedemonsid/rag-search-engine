@@ -30,6 +30,7 @@ class InvertedIndex(metaclass=SingletonMeta):
             )
             for token in tokens:
                 self.__add_document(i, token)
+        self.save()
 
     def get_documents(self, term) -> list[int]:
         documents = list(self.index[term])
@@ -40,3 +41,11 @@ class InvertedIndex(metaclass=SingletonMeta):
         Path("data/cache").mkdir(parents=True, exist_ok=True)
         pickle.dump(self.index, open("data/cache/index.pkl", "wb"))
         pickle.dump(self.docmap, open("data/cache/docmap.pkl", "wb"))
+
+    def load(self):
+        if not self.index:
+            print("Loaded the index")
+            self.index = pickle.load(open("data/cache/index.pkl", "rb"))
+        if not self.docmap:
+            print("Loaded the docmap")
+            self.docmap = pickle.load(open("data/cache/docmap.pkl", "rb"))
