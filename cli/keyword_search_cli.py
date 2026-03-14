@@ -3,7 +3,8 @@
 import argparse
 import json
 import constants
-import TextProcessor
+from cli.schemas.movies import MoviesData
+import text_processor
 
 
 def main() -> None:
@@ -18,11 +19,11 @@ def main() -> None:
         case "search":
             query = args.query
             print("Searching for: ", args.query)
-            with open(constants.file_path, "r") as file:
-                data = json.load(file)
-            processed_query = TextProcessor.process_input_and_return_tokens(query)
+            with open(constants.data_file_path, "r") as file:
+                data: MoviesData = json.load(file)
+            processed_query = text_processor.process_input_and_return_tokens(query)
             for index, d in enumerate(data["movies"], 1):
-                processed_title = TextProcessor.process_input_and_return_tokens(
+                processed_title = text_processor.process_input_and_return_tokens(
                     d["title"]
                 )
                 match_found = False
