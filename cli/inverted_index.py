@@ -1,5 +1,6 @@
 from collections import Counter
 from copy import Error
+
 from cli import text_processor
 import json
 from cli import constants
@@ -16,6 +17,9 @@ class InvertedIndex(metaclass=SingletonMeta):
 
     def __init__(self) -> None:
         pass
+
+    def get_movies_count(self):
+        return self.docmap.__len__()
 
     def __add_document(self, doc_id: int, text: str):
         if text not in self.index:
@@ -38,6 +42,8 @@ class InvertedIndex(metaclass=SingletonMeta):
         self.save()
 
     def get_documents(self, term) -> list[int]:
+        if term not in self.index:
+            return []
         documents = list(self.index[term])
         documents.sort()
         return documents
@@ -49,7 +55,7 @@ class InvertedIndex(metaclass=SingletonMeta):
 
         if not tokens:
             return 0
-        print(self.term_frequencies[doc_id].most_common(2))
+        print(self.term_frequencies[doc_id].most_common(5))
         print("Movie Name: ", self.docmap[doc_id]["title"])
         return self.term_frequencies[doc_id][tokens[0]]
 
